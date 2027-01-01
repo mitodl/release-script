@@ -1499,13 +1499,11 @@ class Bot:
             log.info("Received event other than message: %s", webhook_dict)
             return
 
-        if message.get("subtype") == "message_changed":
-            # A user edits their message
-            # content = message.get('message', {}).get('text')
-            content = None
-        else:
-            content = message.get("text")
+        # Join notices can start with Doof's own mention, just like commands.
+        if message.get("subtype") in ("message_changed", "channel_join", "group_join"):
+            return
 
+        content = message.get("text")
         if content is None:
             return
 
