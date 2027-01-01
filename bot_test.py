@@ -1335,6 +1335,28 @@ async def test_handle_event_no_message(doof, mocker):
     assert handle_message.called is False
 
 
+@pytest.mark.parametrize("subtype", ["channel_join", "group_join"])
+async def test_handle_event_join_notice(doof, mocker, subtype):
+    """Slack can mention Doof at the start of its own join notification."""
+    handle_message = mocker.async_patch("bot.Bot.handle_message")
+    room = subtype.split("_")[0]
+    await doof.handle_event(
+        webhook_dict={
+            "type": "event_callback",
+            "event": {
+                "type": "message",
+                "subtype": subtype,
+                "text": f"<@{doof.doof_id}> has joined the {room}",
+                "channel": "Channel",
+                "user": doof.doof_id,
+                "inviter": "manager",
+            },
+        }
+    )
+
+    handle_message.assert_not_called()
+
+
 async def test_handle_event_message_changed(doof, mocker):
     """
     Edits to messages are currently ignored
