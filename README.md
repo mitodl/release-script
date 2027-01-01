@@ -4,6 +4,17 @@ This repository includes our Slack bot [Doof](https://phineasandferb.fandom.com/
 accepts commands spoken in particular channels in Slack and executes various parts of the release process.
 There is also  `bot_local.py` to allow developers to run these commands outside of Slack.
 
+## Preview release notes locally
+
+Install the Python and JavaScript dependencies with `uv sync` and `npm install` in this checkout. Point the preview at a local repository that has the previous release tag.
+
+```sh
+uv run python release_notes_cli.py v1.2.3 --root ../my-project
+uv run python release_notes_cli.py 1.2.3 --root ../my-project --base-branch main --checkboxes
+```
+
+The first command prints the release notes for `v1.2.3..HEAD` in the same format as the changelog. The second groups commits by author for review. Both read local Git history and write to stdout. No bot credentials are needed. A missing tag or branch gives an error on stderr and a nonzero exit status. An empty range prints `No new commits`.
+
 ## Prerequisite environment variables
 Doof requires these environment variables to be set. This check is done on startup so if Doof is already running you should
 be all set.
