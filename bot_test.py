@@ -400,12 +400,11 @@ async def test_release(doof, test_repo, mocker, command, mock_labels):
         url="http://new.url",
         body="Release PR body",
         number=123,
-        open=False,
+        open=True,
     )
-    get_release_pr_mock = mocker.async_patch(
-        "bot.get_release_pr", side_effect=[None, pr, pr]
-    )
-    release_mock = mocker.async_patch("bot.release")
+    # The new PR may not appear in the list of open PRs yet.
+    get_release_pr_mock = mocker.async_patch("bot.get_release_pr", return_value=None)
+    release_mock = mocker.async_patch("bot.release", return_value=pr)
 
     wait_for_deploy_sync_mock = mocker.async_patch("bot.wait_for_deploy")
     authors = {"author1", "author2"}
@@ -422,7 +421,7 @@ async def test_release(doof, test_repo, mocker, command, mock_labels):
     )
 
     org, repo = get_org_and_repo(test_repo.repo_url)
-    get_release_pr_mock.assert_any_call(
+    get_release_pr_mock.assert_called_once_with(
         github_access_token=GITHUB_ACCESS,
         org=org,
         repo=repo,
@@ -439,6 +438,7 @@ async def test_release(doof, test_repo, mocker, command, mock_labels):
         watch_branch="release-candidate",
         timeout_seconds=3600,
     )
+    assert mock_labels[0].call_args_list[0].kwargs["pr_number"] == pr.number
     assert doof.said("Now deploying to RC...")
     assert doof.said(
         f"Release {pr.version} for {test_repo.name} was deployed at {remove_path_from_url(test_repo.rc_hash_url)}!",
@@ -464,12 +464,11 @@ async def test_hotfix_release(
         url="http://new.url",
         body="Release PR body",
         number=123,
-        open=False,
+        open=True,
     )
-    get_release_pr_mock = mocker.async_patch(
-        "bot.get_release_pr", side_effect=[None, pr, pr]
-    )
-    release_mock = mocker.async_patch("bot.release")
+    # The new PR may not appear in the list of open PRs yet.
+    get_release_pr_mock = mocker.async_patch("bot.get_release_pr", return_value=None)
+    release_mock = mocker.async_patch("bot.release", return_value=pr)
 
     wait_for_deploy_sync_mock = mocker.async_patch("bot.wait_for_deploy")
     authors = {"author1", "author2"}
@@ -491,7 +490,7 @@ async def test_hotfix_release(
     )
 
     org, repo = get_org_and_repo(test_repo.repo_url)
-    get_release_pr_mock.assert_any_call(
+    get_release_pr_mock.assert_called_once_with(
         github_access_token=GITHUB_ACCESS,
         org=org,
         repo=repo,
@@ -513,6 +512,7 @@ async def test_hotfix_release(
         watch_branch="release-candidate",
         timeout_seconds=3600,
     )
+    assert mock_labels[0].call_args_list[0].kwargs["pr_number"] == pr.number
     assert doof.said("Now deploying to RC...")
     assert wait_for_checkboxes_sync_mock.called is True
 
@@ -585,12 +585,11 @@ async def test_release_library(doof, library_test_repo, mocker):
         url="http://new.url",
         body="Release PR body",
         number=123,
-        open=False,
+        open=True,
     )
-    get_release_pr_mock = mocker.async_patch(
-        "bot.get_release_pr", side_effect=[None, pr, pr]
-    )
-    release_mock = mocker.async_patch("bot.release")
+    # The new PR may not appear in the list of open PRs yet.
+    get_release_pr_mock = mocker.async_patch("bot.get_release_pr", return_value=None)
+    release_mock = mocker.async_patch("bot.release", return_value=pr)
 
     command_words = ["release", version]
     me = "mitodl_user"
@@ -606,7 +605,7 @@ async def test_release_library(doof, library_test_repo, mocker):
         repo_info=library_test_repo,
         new_version=pr.version,
     )
-    get_release_pr_mock.assert_any_call(
+    get_release_pr_mock.assert_called_once_with(
         github_access_token=GITHUB_ACCESS,
         org=org,
         repo=repo,

@@ -99,7 +99,7 @@ async def create_pr(*, github_access_token, repo_url, title, body, head, base):
         base (str): The base branch for the PR
 
     Returns:
-        PullRequest: Info about the new pull request
+        dict: GitHub response for the new pull request
     """
 
     org, repo = get_org_and_repo(repo_url)
@@ -119,6 +119,7 @@ async def create_pr(*, github_access_token, repo_url, title, body, head, base):
         ),
     )
     resp.raise_for_status()
+    return resp.json()
 
 
 async def get_pull_request(*, github_access_token, org, repo, branch, all_prs):
