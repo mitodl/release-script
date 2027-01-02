@@ -108,8 +108,11 @@ async def get_release_pr(*, github_access_token, org, repo, all_prs=False):
     match = re.match(r"^Release (?P<version>\d+\.\d+\.\d+)$", title)
     if not match:
         return None
-    version = match.group("version")
+    return release_pr_from_response(pr, version=match.group("version"))
 
+
+def release_pr_from_response(pr, *, version):
+    """Build a ReleasePR from either a create or a lookup response."""
     return ReleasePR(
         version=version,
         number=pr["number"],

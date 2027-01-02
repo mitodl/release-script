@@ -98,7 +98,9 @@ async def test_create_pr(mocker):
     head = "head"
     base = "base"
     patched = mocker.async_patch("client_wrapper.ClientWrapper.post")
-    await create_pr(
+    response = patched.return_value
+    response.json.return_value = {"number": 123}
+    pr = await create_pr(
         github_access_token=access_token,
         repo_url=f"https://github.com/{org}/{repo}.git",
         title=title,
@@ -106,6 +108,8 @@ async def test_create_pr(mocker):
         head=head,
         base=base,
     )
+    response.raise_for_status.assert_called_once_with()
+    assert pr == {"number": 123}
     endpoint = f"https://api.github.com/repos/{org}/{repo}/pulls"
     patched.assert_called_once_with(
         mocker.ANY,

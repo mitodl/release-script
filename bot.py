@@ -356,17 +356,11 @@ class Bot:
     async def _library_release(self, *, repo_info, version):
         """Do a library release"""
         channel_id = repo_info.channel_id
-        org, repo = get_org_and_repo(repo_info.repo_url)
 
-        await release(
+        pr = await release(
             github_access_token=self.github_access_token,
             repo_info=repo_info,
             new_version=version,
-        )
-        pr = await get_release_pr(
-            github_access_token=self.github_access_token,
-            org=org,
-            repo=repo,
         )
         await self.say(
             channel_id=channel_id,
@@ -409,9 +403,8 @@ class Bot:
             manager (str): Manager for the release
         """
         channel_id = repo_info.channel_id
-        org, repo = get_org_and_repo(repo_info.repo_url)
         if hotfix_hash:
-            await release(
+            release_pr = await release(
                 github_access_token=self.github_access_token,
                 repo_info=repo_info,
                 new_version=version,
@@ -424,7 +417,7 @@ class Bot:
                 f"with commit {hotfix_hash}! Now deploying to RC...",
             )
         else:
-            await release(
+            release_pr = await release(
                 github_access_token=self.github_access_token,
                 repo_info=repo_info,
                 new_version=version,
@@ -434,9 +427,6 @@ class Bot:
                 text=f"Behold, my new evil scheme - release {version} for {repo_info.name}! Now deploying to RC...",
             )
 
-        release_pr = await get_release_pr(
-            github_access_token=self.github_access_token, org=org, repo=repo
-        )
         await set_release_label(
             github_access_token=self.github_access_token,
             repo_url=repo_info.repo_url,

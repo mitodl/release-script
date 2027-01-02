@@ -26,6 +26,7 @@ from github import create_pr
 from lib import (
     get_default_branch,
     init_working_dir,
+    release_pr_from_response,
     tag_exists,
 )
 from version import update_version
@@ -219,8 +220,11 @@ async def generate_release_pr(
         new_version (str): The version of the new release
         base_branch (str): The base branch to compare against
         root (str): The project root directory
+
+    Returns:
+        ReleasePR: The new release pull request.
     """
-    await create_pr(
+    pr = await create_pr(
         github_access_token=github_access_token,
         repo_url=repo_url,
         title=f"Release {new_version}",
@@ -230,6 +234,7 @@ async def generate_release_pr(
         head="release-candidate",
         base="release",
     )
+    return release_pr_from_response(pr, version=new_version)
 
 
 async def release(
@@ -244,6 +249,9 @@ async def release(
         new_version (str): The version of the new release
         branch (str): The branch to initialize the release from
         commit_hash (str): Commit hash to cherry pick in case of a hot fix
+
+    Returns:
+        ReleasePR: The new release pull request.
     """
 
     await validate_dependencies()

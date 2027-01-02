@@ -7,7 +7,7 @@ import pytest
 
 from constants import LIBRARY_TYPE, WEB_APPLICATION_TYPE
 from exception import ReleaseException
-from lib import url_with_access_token
+from lib import ReleasePR, url_with_access_token
 from repo_info import RepoInfo
 from release import (
     any_new_commits,
@@ -343,11 +343,15 @@ async def test_generate_release_pr(mocker):
     new_version = "4.5.6"
     body = "body"
 
-    create_pr_mock = mocker.async_patch("release.create_pr")
+    url = "https://github.com/org/repo/pull/123"
+    create_pr_mock = mocker.async_patch(
+        "release.create_pr",
+        return_value={"html_url": url, "body": body, "number": 123, "state": "open"},
+    )
     create_release_notes_mock = mocker.async_patch(
         "release.create_release_notes", return_value=body
     )
-    await generate_release_pr(
+    pr = await generate_release_pr(
         github_access_token=access_token,
         repo_url=repo_url,
         old_version=old_version,
@@ -355,6 +359,7 @@ async def test_generate_release_pr(mocker):
         base_branch="master",
         root=".",
     )
+    assert pr == ReleasePR(version=new_version, url=url, body=body, number=123, open=True)
     create_pr_mock.assert_called_once_with(
         github_access_token=access_token,
         repo_url=repo_url,
@@ -409,7 +414,7 @@ async def test_release(
         side_effect=async_context_manager_yielder(test_repo_directory),
     )
 
-    await release(
+    pr = await release(
         github_access_token=token,
         repo_info=test_repo,
         new_version=new_version,
@@ -417,6 +422,7 @@ async def test_release(
         commit_hash=hotfix_hash,
     )
 
+    assert pr is generate_mock.return_value
     validate_mock.assert_called_once_with()
     generate_mock.assert_called_once_with(
         github_access_token=token,
