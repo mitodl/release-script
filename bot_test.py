@@ -149,6 +149,29 @@ def mock_labels(mocker):
     yield mock_set, mock_get
 
 
+async def test_lookup_users_follows_cursor(mocker):
+    """Username translation needs members from every page of users.list."""
+    bot = Bot(
+        doof_id="Doofenshmirtz",
+        slack_access_token=SLACK_ACCESS,
+        github_access_token=GITHUB_ACCESS,
+        npm_token=NPM_TOKEN,
+        repos_info=[],
+    )
+    post = mocker.async_patch("client_wrapper.ClientWrapper.post")
+    post.return_value.json.side_effect = [
+        {"members": [{"id": "U1"}], "response_metadata": {"next_cursor": "second"}},
+        {"members": [{"id": "U2"}], "response_metadata": {"next_cursor": ""}},
+    ]
+
+    assert await bot.lookup_users() == [{"id": "U1"}, {"id": "U2"}]
+    post.assert_called_with(
+        mocker.ANY,
+        "https://slack.com/api/users.list",
+        data={"token": SLACK_ACCESS, "cursor": "second"},
+    )
+
+
 async def test_release_notes(doof, test_repo, test_repo_directory, mocker):
     """Doof should show release notes"""
     old_version = "0.1.2"

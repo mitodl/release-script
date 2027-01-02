@@ -64,7 +64,7 @@ from lib import (
     remove_path_from_url,
 )
 from publish import publish
-from slack import get_channels_info, get_doofs_id
+from slack import get_channels_info, get_doofs_id, iterate_cursor
 from status import (
     format_status_for_repo,
     status_for_repo_last_pr,
@@ -153,11 +153,15 @@ class Bot:
         Get users list from slack
         """
         client = ClientWrapper()
-        resp = await client.post(
-            "https://slack.com/api/users.list", data={"token": self.slack_access_token}
-        )
-        resp.raise_for_status()
-        return resp.json()["members"]
+        return [
+            member
+            async for member in iterate_cursor(
+                client.post,
+                "members",
+                "https://slack.com/api/users.list",
+                data={"token": self.slack_access_token},
+            )
+        ]
 
     async def translate_slack_usernames(self, names):
         """
